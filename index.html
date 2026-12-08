@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KDP Spine Width and Cover Size Calculator (open source)</title>
+<meta name="description" content="Small open-source KDP spine width and full cover size calculator. Enter trim size, page count and paper type to get the spine width and full-wrap cover size with bleed.">
+<link rel="canonical" href="https://alish1n.github.io/kdp-cover-calculator/">
+<style>
+:root{--bg:#fff;--fg:#1a1a1a;--muted:#555;--line:#ddd;--accent:#1d5fd1;--card:#f6f7f9}
+@media (prefers-color-scheme:dark){:root{--bg:#121417;--fg:#eee;--muted:#aaa;--line:#333;--accent:#7aa7ff;--card:#1b1e22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:32px 16px 48px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 8px}
+p.lead{color:var(--muted);margin:0 0 24px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;background:var(--card);padding:16px;border:1px solid var(--line);border-radius:10px}
+label{display:flex;flex-direction:column;font-size:.9rem;gap:4px}
+input,select{font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+table{width:100%;border-collapse:collapse;margin:20px 0}
+td,th{border-bottom:1px solid var(--line);padding:8px 4px;text-align:left}
+td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+a{color:var(--accent)}
+.note{font-size:.9rem;color:var(--muted)}
+code{background:var(--card);padding:1px 4px;border-radius:4px}
+</style>
+</head>
+<body>
+<main>
+<h1>KDP Spine Width and Cover Size Calculator</h1>
+<p class="lead">A small open-source calculator for Amazon KDP paperbacks. For the full tool with a downloadable PDF and PNG template, use the <a href="https://kdpcovercalculator.com/">KDP cover calculator</a>.</p>
+
+<form id="f" onsubmit="return false">
+  <label>Trim width (in)<input id="w" type="number" step="0.01" min="4" max="8.5" value="6"></label>
+  <label>Trim height (in)<input id="h" type="number" step="0.01" min="6" max="11.69" value="9"></label>
+  <label>Page count<input id="p" type="number" step="2" min="24" max="828" value="200"></label>
+  <label>Paper / ink
+    <select id="paper">
+      <option value="0.002252">Black ink, white paper</option>
+      <option value="0.0025">Black ink, cream paper</option>
+      <option value="0.002252">Standard colour, white paper</option>
+      <option value="0.002347">Premium colour, white paper</option>
+    </select>
+  </label>
+</form>
+
+<table>
+  <tr><td>Spine width</td><td id="spine"></td></tr>
+  <tr><td>Full cover width (with bleed)</td><td id="fw"></td></tr>
+  <tr><td>Full cover height (with bleed)</td><td id="fh"></td></tr>
+  <tr><td>Size at 300 DPI</td><td id="px"></td></tr>
+</table>
+
+<h2>How it works</h2>
+<p>Spine width = page count × paper thickness per page. Full cover width = bleed + back cover + spine + front cover + bleed, with 0.125 in of bleed on each outside edge. Full cover height = trim height + 0.25 in.</p>
+<p class="note">Paper thickness values are the per-page figures KDP publishes for paperbacks. Check your final size against KDP's own cover template before you upload. For a step-by-step guide, see <a href="https://kdpcovercalculator.com/how-to-calculate-spine-width/">how to calculate spine width</a> and the <a href="https://kdpcovercalculator.com/kdp-spine-width-calculator/">KDP spine width calculator</a>.</p>
+
+<p class="note">Source: <a href="https://github.com/alish1n/kdp-cover-calculator">github.com/alish1n/kdp-cover-calculator</a>. Made by <a href="https://kdpcovercalculator.com/">KDP Cover Calculator</a>.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const f2=n=>n.toFixed(3)+' in ('+(n*25.4).toFixed(1)+' mm)';
+function calc(){
+  const w=+$('w').value,h=+$('h').value,p=+$('p').value,t=+$('paper').value;
+  const s=p*t, fw=0.125*2+w*2+s, fh=h+0.25;
+  $('spine').textContent=f2(s);$('fw').textContent=f2(fw);$('fh').textContent=f2(fh);
+  $('px').textContent=Math.round(fw*300)+' × '+Math.round(fh*300)+' px';
+}
+$('f').addEventListener('input',calc);calc();
+</script>
+</body>
+</html>
